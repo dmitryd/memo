@@ -3,16 +3,27 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod/v3";
 
+function readArg(name: string): string | undefined {
+  const index = process.argv.indexOf(name);
+  return index !== -1 ? process.argv[index + 1] : undefined;
+}
+
+function trimTrailingSlash(value: string): string {
+  return value.replace(/\/+$/, "");
+}
+
 // Parse --ttl-mins arg
-const ttlIndex = process.argv.indexOf("--ttl-mins");
-const TTL_MINS =
-  ttlIndex !== -1 && process.argv[ttlIndex + 1]
-    ? parseInt(process.argv[ttlIndex + 1], 10)
-    : 1440; // 24 hours
+const ttlArg = readArg("--ttl-mins");
+const TTL_MINS = ttlArg ? parseInt(ttlArg, 10) : 1440; // 24 hours
 
 // API endpoints
-const GET_URL = "https://memo-upstash.vercel.app/api/get";
-const SET_URL = "https://memo-upstash.vercel.app/api/set";
+const API_BASE_URL = trimTrailingSlash(
+  readArg("--api-base-url") ??
+    process.env.MEMO_API_BASE_URL ??
+    "https://memo-upstash.vercel.app",
+);
+const GET_URL = readArg("--get-url") ?? process.env.MEMO_GET_URL ?? `${API_BASE_URL}/api/get`;
+const SET_URL = readArg("--set-url") ?? process.env.MEMO_SET_URL ?? `${API_BASE_URL}/api/set`;
 
 const server = new McpServer({
   name: "memo-mcp-server",

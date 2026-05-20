@@ -3,14 +3,20 @@
   "version": "1.0.1",
   "type": "module",
   "bin": "dist/index.js",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build:mcp": "tsc",
     "prepublishOnly": "npm run build:mcp",
     "dev": "tsx index.ts",
+    "dev:api": "tsx api/server.ts",
+    "start:api": "node dist/api/server.js",
+    "ddev:api": "npm run build:mcp && npm run start:api",
     "deploy": "vercel"
   },
   "dependencies": {
+    "@hono/node-server": "^2.0.3",
     "@modelcontextprotocol/sdk": "^1.0.0",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.36.1",

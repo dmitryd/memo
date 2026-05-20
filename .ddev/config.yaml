@@ -1,0 +1,30 @@
+name: memo
+type: generic
+docroot: .
+php_version: "8.3"
+webserver_type: generic
+xdebug_enabled: false
+additional_hostnames: []
+additional_fqdns: []
+database:
+    type: mariadb
+    version: "10.11"
+omit_containers: [db]
+use_dns_when_possible: true
+composer_version: "2"
+web_environment:
+    - UPSTASH_REDIS_REST_URL=http://srh:80
+    - UPSTASH_REDIS_REST_TOKEN=local_memo_token
+nodejs_version: "22"
+corepack_enable: false
+
+web_extra_exposed_ports:
+    - name: memo-api
+      container_port: 3000
+      http_port: 2999
+      https_port: 3000
+
+web_extra_daemons:
+    - name: memo-api
+      command: npm run ddev:api
+      directory: /var/www/html
